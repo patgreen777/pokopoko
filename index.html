@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#7C3AED" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="PokoPoko" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>PokoPoko</title>
+  <style>
+    :root{
+      --primary:#7C3AED;
+      --primary-dark:#5B21B6;
+      --primary-soft:#EFE7FF;
+      --bg:#F8F8FA;
+      --card:#FFFFFF;
+      --text:#222831;
+      --muted:#7B8190;
+      --line:#E8E3F2;
+      --green:#22C55E;
+      --red:#EF4444;
+      --blue:#3B82F6;
+      --amber:#F59E0B;
+      --shadow:0 10px 30px rgba(30, 20, 60, .08);
+      --radius:22px;
+      --bottom-nav:78px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .app{max-width:520px;margin:0 auto;min-height:100vh;padding:18px 16px calc(var(--bottom-nav) + 22px)}
+    header{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px}
+    h1{font-size:28px;margin:0;letter-spacing:-.5px}
+    .badge{background:var(--primary-soft);color:var(--primary-dark);border:1px solid #DED0FF;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+    .screen{display:none;animation:fade .16s ease-out}
+    .screen.active{display:block}
+    @keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(124,58,237,.08);padding:18px;margin-bottom:14px}
+    .section-title{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:900;margin:0 0 12px}
+    .today-title{font-size:26px;font-weight:900;margin:2px 0 2px;letter-spacing:-.5px}
+    .date-line{color:var(--muted);font-weight:650;margin-bottom:18px}
+    .workout-name{font-size:22px;font-weight:900;margin:0 0 8px}
+    .workout-details{color:var(--muted);line-height:1.45;margin:0;white-space:pre-line}
+    .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .mini-pill{background:var(--primary-soft);color:var(--primary-dark);font-weight:800;border-radius:999px;padding:7px 10px;font-size:13px}
+    .btn-row{display:grid;gap:10px;margin-top:18px}
+    .btn{border:0;border-radius:17px;padding:14px 15px;font-size:16px;font-weight:900;color:white;background:var(--primary);cursor:pointer;width:100%;box-shadow:0 8px 20px rgba(124,58,237,.18)}
+    .btn:active{transform:scale(.99)}
+    .btn.green{background:var(--green)}
+    .btn.red{background:var(--red)}
+    .btn.blue{background:var(--blue)}
+    .btn.dark{background:#30333A}
+    .btn.ghost{background:var(--primary-soft);color:var(--primary-dark);box-shadow:none;border:1px solid #DFD2FF}
+    .btn.small{font-size:14px;padding:11px 12px;border-radius:14px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{background:linear-gradient(180deg,#fff,#FBFAFF);border:1px solid var(--line);border-radius:18px;padding:14px}
+    .stat .label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:900;margin-bottom:8px}
+    .stat .value{font-size:24px;font-weight:950;letter-spacing:-.5px}
+    .calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .month-title{font-size:21px;font-weight:950;letter-spacing:-.3px}
+    .round-btn{border:0;background:var(--primary-soft);color:var(--primary-dark);height:39px;width:39px;border-radius:14px;font-size:20px;font-weight:900;cursor:pointer}
+    .weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+    .weekday{text-align:center;color:var(--muted);font-size:12px;font-weight:900;padding-bottom:4px}
+    .day{height:46px;border-radius:15px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--text);position:relative;cursor:pointer}
+    .day.other{opacity:.28}
+    .day.today{outline:3px solid var(--primary);outline-offset:1px}
+    .day.done{background:var(--green);border-color:var(--green);color:white}
+    .day.missed{background:var(--red);border-color:var(--red);color:white}
+    .day.bonus{background:var(--blue);border-color:var(--blue);color:white}
+    .day.future{background:#fff;color:#A3A0AD}
+    .legend{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;color:var(--muted);font-size:13px;font-weight:750}
+    .dot{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:6px;vertical-align:middle}.g{background:var(--green)}.r{background:var(--red)}.b{background:var(--blue)}.p{background:var(--primary)}
+    .bottom-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line);height:var(--bottom-nav);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+    .nav-inner{max-width:520px;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:8px 10px}
+    .nav-btn{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:900;border-radius:16px;cursor:pointer}
+    .nav-btn.active{background:var(--primary-soft);color:var(--primary-dark)}
+    .nav-ico{display:block;font-size:20px;margin-bottom:2px}
+    dialog{border:0;border-radius:24px;padding:0;max-width:480px;width:calc(100% - 28px);box-shadow:0 30px 80px rgba(0,0,0,.28)}
+    dialog::backdrop{background:rgba(20,16,35,.45)}
+    .modal{padding:18px}.modal h2{margin:0 0 6px;font-size:22px}.modal p{color:var(--muted);line-height:1.45}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:900;color:var(--muted);margin-bottom:6px}.input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:15px;padding:13px 12px;font-size:16px;color:var(--text);outline:none}.input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}.inline-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.modal-actions{display:grid;gap:10px;margin-top:14px}.linkbtn{background:none;border:0;color:var(--muted);font-weight:900;padding:12px;cursor:pointer}.history{display:grid;gap:8px}.history-row{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:15px;padding:11px 12px;font-weight:800}.history-row span{color:var(--muted);font-weight:750}.canvas-wrap{height:185px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:10px}.empty{color:var(--muted);font-weight:750;line-height:1.45}.danger-zone{border-color:#FECACA;background:#FFF7F7}.schema-list{display:grid;gap:8px}.schema-item{border:1px solid var(--line);border-radius:16px;padding:12px;background:#fff}.schema-item b{display:block;margin-bottom:4px}.schema-item span{color:var(--muted);font-size:13px;white-space:pre-line}.hidden{display:none!important}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header><h1>PokoPoko</h1><div class="badge" id="weekBadge">Week 1 van 8</div></header>
+
+    <section id="today" class="screen active">
+      <div class="card">
+        <p class="section-title">Vandaag</p>
+        <div class="today-title" id="todayName">Vandaag</div>
+        <div class="date-line" id="todayDate"></div>
+        <h2 class="workout-name" id="todayWorkout"></h2>
+        <p class="workout-details" id="todayDetails"></p>
+        <div class="pill-row" id="todayPills"></div>
+        <div class="btn-row" id="todayButtons"></div>
+      </div>
+      <div class="card">
+        <p class="section-title">Deze week</p>
+        <div class="stat-grid">
+          <div class="stat"><div class="label">Schema</div><div class="value" id="weekScore">0/4</div></div>
+          <div class="stat"><div class="label">Status</div><div class="value" id="weekStatus">—</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="calendar" class="screen">
+      <div class="card">
+        <div class="calendar-head"><button class="round-btn" id="prevMonth">‹</button><div class="month-title" id="monthTitle"></div><button class="round-btn" id="nextMonth">›</button></div>
+        <div class="weekdays"><div class="weekday">Ma</div><div class="weekday">Di</div><div class="weekday">Wo</div><div class="weekday">Do</div><div class="weekday">Vr</div><div class="weekday">Za</div><div class="weekday">Zo</div></div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="legend"><div><span class="dot g"></span>Gehaald</div><div><span class="dot r"></span>Gemist</div><div><span class="dot b"></span>Bonusdag</div><div><span class="dot p"></span>Vandaag</div></div>
+      </div>
+    </section>
+
+    <section id="progress" class="screen">
+      <div class="card"><p class="section-title">Overzicht</p><div class="stat-grid"><div class="stat"><div class="label">Geslaagde weken</div><div class="value" id="successWeeks">0/8</div></div><div class="stat"><div class="label">Bonusdagen</div><div class="value" id="bonusCount">0</div></div><div class="stat"><div class="label">PR rondjes</div><div class="value" id="prLaps">—</div></div><div class="stat"><div class="label">Snelste 35</div><div class="value" id="prSpeed">—</div></div></div></div>
+      <div class="card"><p class="section-title">Zwemmen</p><div class="stat-grid"><div class="stat"><div class="label">Totaal rondjes</div><div class="value" id="totalLaps">0</div></div><div class="stat"><div class="label">Totaal km</div><div class="value" id="totalKm">0</div></div></div></div>
+      <div class="card"><p class="section-title">Buikomvang</p><div class="stat-grid"><div class="stat"><div class="label">Laatste meting</div><div class="value" id="latestBelly">—</div></div><div class="stat"><div class="label">Verschil</div><div class="value" id="bellyDiff">—</div></div></div><div class="canvas-wrap"><canvas id="bellyChart"></canvas></div><div class="btn-row"><button class="btn ghost" id="addBellyBtn">Meting toevoegen</button></div></div>
+      <div class="card"><p class="section-title">Historie buikomvang</p><div class="history" id="bellyHistory"></div></div>
+    </section>
+
+    <section id="settings" class="screen">
+      <div class="card"><p class="section-title">Instellingen</p><div class="field"><label>Startdatum schema</label><input class="input" type="date" id="startDate"></div><div class="field"><label>Lengte per rondje in meters</label><input class="input" type="number" id="lapMeters" min="1" step="1"></div><button class="btn" id="saveSettings">Opslaan</button></div>
+      <div class="card"><p class="section-title">Activiteiten</p><div class="schema-list" id="activityList"></div><div class="grid2" style="margin-top:12px"><button class="btn ghost" id="addActivityBtn">Activiteit toevoegen</button><button class="btn ghost" id="editSchemaBtn">Schema aanpassen</button></div></div>
+      <div class="card"><p class="section-title">Backup</p><div class="grid2"><button class="btn ghost" id="exportBtn">Exporteren</button><button class="btn ghost" id="importBtn">Importeren</button></div><input type="file" id="importFile" accept="application/json" class="hidden"></div>
+      <div class="card danger-zone"><p class="section-title">Reset</p><button class="btn red" id="resetBtn">Alle data wissen</button></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav"><div class="nav-inner"><button class="nav-btn active" data-screen="today"><span class="nav-ico">●</span>Vandaag</button><button class="nav-btn" data-screen="calendar"><span class="nav-ico">▦</span>Kalender</button><button class="nav-btn" data-screen="progress"><span class="nav-ico">⌁</span>Voortgang</button><button class="nav-btn" data-screen="settings"><span class="nav-ico">⚙</span>Instellingen</button></div></nav>
+
+  <dialog id="entryDialog"><div class="modal" id="entryModal"></div></dialog>
+  <dialog id="bellyDialog"><div class="modal"><h2>Buikomvang</h2><p>Officiële meting: zondag. Er kan per zondag één meting worden opgeslagen.</p><div class="field"><label>Datum</label><input class="input" type="date" id="bellyDate"></div><div class="field"><label>Buikomvang in cm</label><input class="input" type="number" id="bellyCm" min="1" step="0.1"></div><div class="modal-actions"><button class="btn" id="saveBelly">Opslaan</button><button class="linkbtn" onclick="document.getElementById('bellyDialog').close()">Sluiten</button></div></div></dialog>
+
+<script>
+const STORAGE_KEY='pokopoko.v1';
+const dayNames=['Zondag','Maandag','Dinsdag','Woensdag','Donderdag','Vrijdag','Zaterdag'];
+const monthNames=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const defaultActivities=['Zwemmen','Hardlopen','Wandelen','Kajakken','Snorkelen','Krachttraining','Fietsen'];
+const defaultSchema={
+  1:{type:'training',activity:'Zwemmen',laps:35,details:'35 rondjes\n5 rustig, 25 normaal tempo, 5 rustig.\nDoel: conditie opbouwen.'},
+  2:{type:'training',activity:'Krachttraining',laps:null,details:'3 rondes\n8 push-ups, 15 squats, 10 lunges per been, 20 sec plank.\n60 sec rust tussen rondes.'},
+  3:{type:'rest',activity:'Rustdag',laps:null,details:'Geen verplichtingen.'},
+  4:{type:'training',activity:'Zwemmen interval',laps:30,details:'30 rondjes\n5 rustig, daarna 10x: 1 ronde sneller + 1 ronde rustig, afsluiten met 5 rustig.'},
+  5:{type:'rest',activity:'Rustdag',laps:null,details:'Geen verplichtingen.'},
+  6:{type:'training',activity:'Krachttraining',laps:null,details:'3 rondes\n10 push-ups, 20 squats, 15 lunges per been, 30 sec plank.\n60 sec rust tussen rondes.'},
+  0:{type:'bonus',activity:'Bonusdag',laps:null,details:'Optioneel: zwemmen, hardlopen, wandelen, kajakken of snorkelen.'}
+};
+function iso(d){const x=new Date(d);x.setHours(12,0,0,0);return x.toISOString().slice(0,10)}
+function parseISO(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
+function todayISO(){return iso(new Date())}
+function minutesSeconds(total){if(!total && total!==0)return '—'; const m=Math.floor(total/60), s=total%60; return `${m}:${String(s).padStart(2,'0')}`}
+function load(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||seed()}catch(e){return seed()}}
+function seed(){return {startDate:todayISO(),lapMeters:18,activities:defaultActivities, schema:defaultSchema, entries:{}, belly:{}}}
+let state=load();
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderAll()}
+function getWeekNumber(date){const start=parseISO(state.startDate); const d=parseISO(iso(date)); const diff=Math.floor((d-start)/(86400000)); return Math.max(1, Math.floor(diff/7)+1)}
+function getPlan(date){return state.schema[date.getDay()]||defaultSchema[date.getDay()]}
+function isPastDate(date){return iso(date)<todayISO()}
+function effectiveEntry(date){const key=iso(date); const e=state.entries[key]; if(e) return e; const plan=getPlan(date); if(isPastDate(date)&&plan.type==='training') return {status:'missed',auto:true}; return null}
+function weekRange(date){const d=parseISO(iso(date)); const monday=new Date(d); monday.setDate(d.getDate()-((d.getDay()+6)%7)); return Array.from({length:7},(_,i)=>{const x=new Date(monday);x.setDate(monday.getDate()+i);return x})}
+function plannedTrainingDays(days){return days.filter(d=>getPlan(d).type==='training')}
+function weekScore(date){const days=plannedTrainingDays(weekRange(date)); const done=days.filter(d=>(effectiveEntry(d)||{}).status==='done').length; return {done,total:days.length}}
+function renderToday(){const d=new Date(); const plan=getPlan(d), key=todayISO(), entry=effectiveEntry(d); document.getElementById('todayName').textContent=dayNames[d.getDay()]; document.getElementById('todayDate').textContent=`${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`; document.getElementById('todayWorkout').textContent=plan.activity; document.getElementById('todayDetails').textContent=plan.details; document.getElementById('weekBadge').textContent=`Week ${getWeekNumber(d)} van 8`; const pills=document.getElementById('todayPills'); pills.innerHTML=''; if(entry){const p=document.createElement('span');p.className='mini-pill';p.textContent=entry.status==='done'?'Vandaag gehaald':entry.status==='missed'?'Vandaag gemist':'Bonus geregistreerd';pills.appendChild(p)} if(plan.laps){const p=document.createElement('span');p.className='mini-pill';p.textContent=`${plan.laps} rondjes`;pills.appendChild(p)} const buttons=document.getElementById('todayButtons'); buttons.innerHTML=''; if(plan.type==='training'){buttons.innerHTML=`<button class="btn green" onclick="openComplete('${key}')">Gelukt</button><button class="btn red" onclick="markMissed('${key}')">Niet gelukt</button><button class="btn dark" onclick="openCustom('${key}')">Aangepast</button>`} else {buttons.innerHTML=`<button class="btn blue" onclick="openBonus('${key}')">Bonusdag toevoegen</button>`} const ws=weekScore(d); document.getElementById('weekScore').textContent=`${ws.done}/${ws.total}`; document.getElementById('weekStatus').textContent=ws.done===ws.total?'Goed':'Open'}
+let calDate=new Date();
+function renderCalendar(){document.getElementById('monthTitle').textContent=`${monthNames[calDate.getMonth()]} ${calDate.getFullYear()}`; const grid=document.getElementById('calendarGrid'); grid.innerHTML=''; const first=new Date(calDate.getFullYear(),calDate.getMonth(),1,12); const start=new Date(first); start.setDate(first.getDate()-((first.getDay()+6)%7)); for(let i=0;i<42;i++){const d=new Date(start); d.setDate(start.getDate()+i); const plan=getPlan(d); const e=effectiveEntry(d); const div=document.createElement('div'); div.className='day'; if(d.getMonth()!==calDate.getMonth()) div.classList.add('other'); if(iso(d)===todayISO()) div.classList.add('today'); if(e?.status==='done') div.classList.add('done'); else if(e?.status==='missed') div.classList.add('missed'); else if(e?.status==='bonus') div.classList.add('bonus'); else if(iso(d)>todayISO()) div.classList.add('future'); div.textContent=d.getDate(); div.onclick=()=>openDay(iso(d)); grid.appendChild(div)} }
+function renderProgress(){let entries=Object.values(state.entries); let bonus=entries.filter(e=>e.status==='bonus').length; let swim=entries.filter(e=>e.laps && e.status!=='missed'); let totalLaps=swim.reduce((a,e)=>a+Number(e.laps||0),0); let prLaps=swim.length?Math.max(...swim.map(e=>Number(e.laps||0))):null; let fastest35=swim.filter(e=>Number(e.laps)===35 && e.secondsTotal).sort((a,b)=>a.secondsTotal-b.secondsTotal)[0]; let successful=0; for(let w=0;w<8;w++){const start=parseISO(state.startDate); start.setDate(start.getDate()+w*7); const sc=weekScore(start); if(sc.total && sc.done===sc.total) successful++} document.getElementById('successWeeks').textContent=`${successful}/8`; document.getElementById('bonusCount').textContent=bonus; document.getElementById('prLaps').textContent=prLaps?prLaps:'—'; document.getElementById('prSpeed').textContent=fastest35?minutesSeconds(fastest35.secondsTotal):'—'; document.getElementById('totalLaps').textContent=totalLaps; document.getElementById('totalKm').textContent=((totalLaps*Number(state.lapMeters||18))/1000).toFixed(2); renderBelly()}
+function renderBelly(){const items=Object.entries(state.belly).sort(([a],[b])=>a.localeCompare(b)); const latest=items.at(-1); document.getElementById('latestBelly').textContent=latest?`${latest[1]} cm`:'—'; if(items.length>=2){const diff=(Number(latest[1])-Number(items[0][1])).toFixed(1); document.getElementById('bellyDiff').textContent=(diff>0?'+':'')+diff+' cm'} else document.getElementById('bellyDiff').textContent='—'; const hist=document.getElementById('bellyHistory'); hist.innerHTML=items.length?'':'<div class="empty">Nog geen metingen.</div>'; items.slice().reverse().forEach(([date,cm])=>{const r=document.createElement('div');r.className='history-row';r.innerHTML=`<div>${new Date(date).toLocaleDateString('nl-NL')}</div><span>${cm} cm</span>`; hist.appendChild(r)}); drawChart(items)}
+function drawChart(items){const canvas=document.getElementById('bellyChart'), ctx=canvas.getContext('2d'), rect=canvas.parentElement.getBoundingClientRect(); canvas.width=rect.width*devicePixelRatio; canvas.height=165*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio); ctx.clearRect(0,0,rect.width,165); if(items.length<2){ctx.fillStyle='#7B8190';ctx.font='14px system-ui';ctx.fillText('Voeg minimaal twee metingen toe voor een grafiek.',14,85);return} const vals=items.map(x=>Number(x[1])); const min=Math.min(...vals)-1, max=Math.max(...vals)+1; const w=rect.width-28,h=130,ox=14,oy=15; ctx.strokeStyle='#E8E3F2';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ox,oy+h);ctx.lineTo(ox+w,oy+h);ctx.stroke(); ctx.strokeStyle='#7C3AED';ctx.lineWidth=3;ctx.beginPath(); vals.forEach((v,i)=>{const x=ox+(w*(i/(vals.length-1))); const y=oy+h-((v-min)/(max-min))*h; if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y)});ctx.stroke(); vals.forEach((v,i)=>{const x=ox+(w*(i/(vals.length-1))); const y=oy+h-((v-min)/(max-min))*h; ctx.fillStyle='#7C3AED';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()})}
+function renderSettings(){document.getElementById('startDate').value=state.startDate; document.getElementById('lapMeters').value=state.lapMeters; const list=document.getElementById('activityList'); list.innerHTML=''; state.activities.forEach(a=>{const d=document.createElement('div');d.className='schema-item';d.innerHTML=`<b>${a}</b><span>Beschikbaar als aangepaste activiteit of bonusdag.</span>`; list.appendChild(d)})}
+function renderAll(){renderToday();renderCalendar();renderProgress();renderSettings()}
+function markMissed(key){state.entries[key]={status:'missed',date:key};save()}
+function openComplete(key){const d=parseISO(key), plan=getPlan(d); openEntry(key,'done',plan.activity,plan.laps||'',false)}
+function openCustom(key){const d=parseISO(key), plan=getPlan(d); openEntry(key,'done',plan.activity,plan.laps||'',true)}
+function openBonus(key){openEntry(key,'bonus','Wandelen','',true)}
+function openDay(key){const d=parseISO(key), plan=getPlan(d), e=effectiveEntry(d); const modal=document.getElementById('entryModal'); modal.innerHTML=`<h2>${d.toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long'})}</h2><p><b>Planning</b><br>${plan.activity}<br>${plan.details.replaceAll('\n','<br>')}</p><p><b>Uitgevoerd</b><br>${e?entryText(e):'Nog niets geregistreerd.'}</p><div class="modal-actions"><button class="btn green" onclick="openComplete('${key}')">Markeer als gehaald</button><button class="btn dark" onclick="openCustom('${key}')">Bewerken / aangepast</button><button class="btn blue" onclick="openBonus('${key}')">Bonusdag</button><button class="btn red" onclick="markMissed('${key}');entryDialog.close()">Markeer als gemist</button><button class="linkbtn" onclick="entryDialog.close()">Sluiten</button></div>`; entryDialog.showModal()}
+function entryText(e){if(e.status==='missed')return 'Gemist'; let t=`${e.activity||'Activiteit'}${e.laps?` - ${e.laps} rondjes`:''}`; if(e.secondsTotal)t+=`<br>Tijd: ${minutesSeconds(e.secondsTotal)}`; return t}
+function openEntry(key,status,activity,laps,custom){const activityOptions=state.activities.map(a=>`<option ${a===activity?'selected':''}>${a}</option>`).join('')+`<option ${!state.activities.includes(activity)&&activity?'selected':''}>Anders</option>`; const modal=document.getElementById('entryModal'); modal.innerHTML=`<h2>${status==='bonus'?'Bonusdag toevoegen':'Training afronden'}</h2>${custom?`<div class="field"><label>Activiteit</label><select id="entryActivity">${activityOptions}</select></div><div class="field" id="otherWrap" style="display:none"><label>Andere activiteit</label><input class="input" id="otherActivity" placeholder="Bijvoorbeeld: roeien"></div>`:`<p><b>${activity}</b></p><input type="hidden" id="entryActivity" value="${activity}">`}<div class="field"><label>Aantal rondjes</label><input class="input" id="entryLaps" type="number" min="0" step="1" value="${laps||''}"></div><div class="inline-fields"><div class="field"><label>Minuten</label><input class="input" id="entryMin" type="number" min="0" step="1"></div><div class="field"><label>Seconden</label><input class="input" id="entrySec" type="number" min="0" max="59" step="1"></div></div><div class="modal-actions"><button class="btn" onclick="saveEntry('${key}','${status}')">Opslaan</button><button class="linkbtn" onclick="entryDialog.close()">Sluiten</button></div>`; entryDialog.showModal(); const sel=document.getElementById('entryActivity'); if(sel?.tagName==='SELECT'){const wrap=document.getElementById('otherWrap'); const upd=()=>wrap.style.display=sel.value==='Anders'?'block':'none'; sel.onchange=upd; upd();}}
+function saveEntry(key,status){let actEl=document.getElementById('entryActivity'); let activity=actEl.value; if(activity==='Anders') activity=document.getElementById('otherActivity').value.trim()||'Anders'; const laps=Number(document.getElementById('entryLaps').value||0); const min=document.getElementById('entryMin').value, sec=document.getElementById('entrySec').value; if(min===''||sec===''){alert('Vul minuten én seconden in.');return} const secondsTotal=Number(min)*60+Number(sec); state.entries[key]={date:key,status,activity,laps:laps||null,secondsTotal}; entryDialog.close(); save()}
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(b.dataset.screen).classList.add('active');renderAll()});
+document.getElementById('prevMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()}; document.getElementById('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
+document.getElementById('saveSettings').onclick=()=>{state.startDate=document.getElementById('startDate').value||state.startDate;state.lapMeters=Number(document.getElementById('lapMeters').value||18);save()};
+document.getElementById('addBellyBtn').onclick=()=>{document.getElementById('bellyDate').value=todayISO();document.getElementById('bellyCm').value='';bellyDialog.showModal()};
+document.getElementById('saveBelly').onclick=()=>{const date=document.getElementById('bellyDate').value;const d=parseISO(date); if(d.getDay()!==0){alert('Buikomvang mag alleen op zondag worden opgeslagen.');return} const cm=document.getElementById('bellyCm').value;if(!cm){alert('Vul buikomvang in.');return} state.belly[date]=Number(cm); bellyDialog.close();save()};
+document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pokopoko-backup.json';a.click()};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=e=>{const file=e.target.files[0]; if(!file)return; const reader=new FileReader(); reader.onload=()=>{try{state=JSON.parse(reader.result);save()}catch(err){alert('Kon backup niet importeren.')}}; reader.readAsText(file)};
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Weet je zeker dat je alle data wilt wissen?')){state=seed();localStorage.removeItem(STORAGE_KEY);save()}};
+document.getElementById('addActivityBtn').onclick=()=>{const name=prompt('Naam van de activiteit'); if(name){state.activities.push(name);save()}};
+document.getElementById('editSchemaBtn').onclick=()=>alert('Schema aanpassen komt in de volgende versie uitgebreider. De basis staat nu klaar.');
+renderAll();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
